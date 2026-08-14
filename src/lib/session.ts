@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { env } from "./env";
 
@@ -16,6 +16,39 @@ export interface Session {
   /** How this session was established — shown in the UI. */
   method: "email_otp" | "password" | "oauth" | "social" | "claim";
   issuedAt: number;
+}
+
+/**
+ * Whether to mark cookies `Secure`.
+ *
+ * Keying this off `NODE_ENV === "production"` alone is the obvious thing and it
+ * is wrong for LAN testing: a browser silently *discards* a Secure cookie
+ * delivered over plain HTTP, so a production build served on
+ * `http://192.168.x.x:3000` accepts the login, redirects, and lands back on a
+ * signed-out page with no error anywhere.
+ *
+ * So decide from the actual connection. HTTPS always gets Secure. Production
+ * over a public host still gets it — if you are serving a real deployment over
+ * plain HTTP, the broken cookie is the least of the problem. Only localhost and
+ * private ranges are exempted.
+ */
+async function secureCookieEnabled(): Promise<boolean> {
+  const store = await headers();
+
+  const proto = store.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (proto === "https") return true;
+
+  const host = (store.get("host") ?? "").split(":")[0].toLowerCase();
+  const isLoopbackOrLan =
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host.endsWith(".local") ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+
+  return process.env.NODE_ENV === "production" && !isLoopbackOrLan;
 }
 
 function secret(): string {
@@ -68,7 +101,7 @@ export async function setSession(session: Session): Promise<void> {
   store.set(COOKIE, encode(session), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: await secureCookieEnabled(),
     path: "/",
     maxAge: MAX_AGE,
   });
@@ -87,7 +120,7 @@ export async function setPkceVerifier(verifier: string, state: string) {
   store.set(PKCE_COOKIE, `${verifier}.${state}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: await secureCookieEnabled(),
     path: "/",
     maxAge: 600, // authorize codes are short-lived; so is this
   });
