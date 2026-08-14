@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Ops-desk theme. Dark by default — this is a console you stare at, and the
+   status colours (confirmed / pending / blocked) need a dark ground to read
+   against. Light mode inverts the surfaces and keeps the same hues.
+   --------------------------------------------------------------------------- */
+
+@theme {
+  --font-mono:
+    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0b0f14;
+  --surface: #11171f;
+  --surface-2: #161d27;
+  --border: #232c39;
+  --border-bright: #2f3a4a;
+  --text: #e4e9f0;
+  --text-dim: #93a1b5;
+  --text-faint: #63718a;
+
+  --accent: #4da3ff;
+  --ok: #3ecf8e;
+  --warn: #f0b429;
+  --danger: #ff5c5c;
+  --violet: #a78bfa;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f0f3f8;
+    --border: #dde3ec;
+    --border-bright: #c6d0de;
+    --text: #131922;
+    --text-dim: #4d5a6e;
+    --text-faint: #7a8798;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --accent: #0b64d0;
+    --ok: #0f8f5f;
+    --warn: #a86b00;
+    --danger: #cc2b2b;
+    --violet: #6d45d9;
   }
 }
 
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Wide content — tables, code, address strings — scrolls inside its own box
+   rather than pushing the page sideways. */
+.scroll-x {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Thin scrollbars so dense tables don't lose a chunk of width to chrome. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-bright) transparent;
 }

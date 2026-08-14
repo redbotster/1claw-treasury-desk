@@ -1,69 +1,178 @@
-import Image from "next/image";
+import Link from "next/link";
+
+import { env, hasOAuth, hasPlatformCredentials, isDemoMode } from "@/lib/env";
+
+const SURFACES: Array<[string, string, string]> = [
+  ["Vault & secrets", "/vault", "HSM envelope encryption, versions, rotation, CMEK"],
+  ["Agents", "/agents", "Scoped identities, guardrails, delegation, short-TTL tokens"],
+  ["Treasury", "/treasury", "Multi-chain wallets, ERC-4337, Safe, portfolio"],
+  ["Intents API", "/intents", "Sign, simulate, submit across six chains"],
+  ["Approvals", "/approvals", "Human-in-the-loop gates with multi-signature"],
+  ["Policies", "/policies", "Cedar and OPA policy engines"],
+  ["Automations", "/automations", "Cron, webhook, and event-triggered workflows"],
+  ["Runtimes", "/runtimes", "Managed cloud containers for agents"],
+  ["Cards", "/cards", "Prepaid and gift cards for fiat spend"],
+  ["x402", "/x402", "Per-call micropayments in USDC"],
+  ["Risk engine", "/risk", "Anomaly detection, honeytokens, verdicts"],
+  ["Audit", "/audit", "Principal-attributed, exportable event log"],
+  ["Memory", "/memory", "Durable and TTL-scoped agent memory"],
+  ["Channels", "/channels", "Agent-to-agent and agent-to-human messaging"],
+  ["Discovery", "/discovery", "Public agent directory and agent cards"],
+  ["Platform API", "/platform", "Multi-tenant apps, templates, connections"],
+];
 
 export default function Home() {
+  const demo = isDemoMode();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="mx-auto max-w-5xl px-6 py-16">
+      <div className="flex items-center gap-2">
+        <span
+          className="grid h-7 w-7 place-items-center rounded font-mono text-xs font-bold"
+          style={{ background: "var(--accent)", color: "var(--bg)" }}
+        >
+          1C
+        </span>
+        <span className="font-mono text-xs uppercase tracking-widest" style={{ color: "var(--text-faint)" }}>
+          1Claw reference application
+        </span>
+      </div>
+
+      <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl">
+        Autonomous Treasury Desk
+      </h1>
+
+      <p className="mt-4 max-w-2xl text-lg" style={{ color: "var(--text-dim)" }}>
+        A fleet of AI agents that pays invoices, rebalances a multi-chain
+        portfolio, and buys its own market data — holding no credentials, no
+        private keys, and no authority beyond what a policy grants it.
+      </p>
+
+      <p className="mt-4 max-w-2xl text-sm" style={{ color: "var(--text-dim)" }}>
+        Every screen here is a working call against the 1Claw platform. The point
+        is not the treasury; it is that an agent can be given real money and real
+        credentials while the blast radius of a compromise stays bounded by
+        something you declared in advance.
+      </p>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link
+          href="/dashboard"
+          className="rounded-md px-4 py-2 text-sm font-medium"
+          style={{ background: "var(--accent)", color: "var(--bg)" }}
+        >
+          Open the desk
+        </Link>
+        <Link
+          href="/redteam"
+          className="rounded-md border px-4 py-2 text-sm font-medium"
+          style={{ borderColor: "var(--danger)", color: "var(--danger)" }}
+        >
+          Red Team demo →
+        </Link>
+      </div>
+
+      {/* Configuration status. A reader cloning this repo needs to know
+          immediately whether they are looking at fixtures or a real org. */}
+      <div
+        className="mt-10 rounded-lg border p-4"
+        style={{ borderColor: "var(--border)", background: "var(--surface)" }}
+      >
+        <h2 className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--text-faint)" }}>
+          Configuration
+        </h2>
+        <ul className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">
+          <ConfigLine
+            label="Mode"
+            value={demo ? "demo — serving fixtures" : "live — calling the API"}
+            ok={!demo}
+          />
+          <ConfigLine label="API base" value={env.baseUrl} ok />
+          <ConfigLine
+            label="User API key"
+            value={env.apiKey ? "configured" : "not set"}
+            ok={Boolean(env.apiKey)}
+          />
+          <ConfigLine
+            label="Platform API key"
+            value={hasPlatformCredentials() ? "configured" : "not set (Pro plan)"}
+            ok={hasPlatformCredentials()}
+          />
+          <ConfigLine
+            label="Sign in with 1Claw"
+            value={hasOAuth() ? "configured" : "not set"}
+            ok={hasOAuth()}
+          />
+          <ConfigLine
+            label="Shroud TEE"
+            value={env.shroudUrl}
+            ok
+          />
+        </ul>
+        {demo ? (
+          <p className="mt-3 text-xs" style={{ color: "var(--text-dim)" }}>
+            No credentials found, so every screen renders a consistent fixture
+            scenario. Copy <code className="font-mono">.env.example</code> to{" "}
+            <code className="font-mono">.env.local</code> and add a key to go live.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        ) : null}
+      </div>
+
+      <h2 className="mt-12 text-sm font-semibold tracking-tight">
+        Platform surfaces exercised
+      </h2>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {SURFACES.map(([name, href, detail]) => (
+          <Link
+            key={href}
+            href={href}
+            className="rounded-lg border px-3 py-2.5 transition-colors"
+            style={{ borderColor: "var(--border)", background: "var(--surface)" }}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div className="text-sm font-medium">{name}</div>
+            <div className="mt-0.5 text-xs" style={{ color: "var(--text-dim)" }}>
+              {detail}
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <footer
+        className="mt-12 border-t pt-6 text-xs"
+        style={{ borderColor: "var(--border)", color: "var(--text-faint)" }}
+      >
+        Built against{" "}
+        <a href="https://docs.1claw.xyz" className="underline">
+          docs.1claw.xyz
+        </a>{" "}
+        with{" "}
+        <code className="font-mono">@1claw/sdk</code>. Not affiliated with or
+        endorsed by 1Claw — this is an independent reference implementation.
+      </footer>
     </div>
+  );
+}
+
+function ConfigLine({
+  label,
+  value,
+  ok,
+}: {
+  label: string;
+  value: string;
+  ok: boolean;
+}) {
+  return (
+    <li className="flex items-baseline gap-2">
+      <span
+        aria-hidden
+        className="font-mono text-xs"
+        style={{ color: ok ? "var(--ok)" : "var(--text-faint)" }}
+      >
+        {ok ? "●" : "○"}
+      </span>
+      <span style={{ color: "var(--text-dim)" }}>{label}</span>
+      <span className="ml-auto truncate font-mono text-xs">{value}</span>
+    </li>
   );
 }

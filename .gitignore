@@ -1,5 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
@@ -16,26 +14,58 @@
 # next.js
 /.next/
 /out/
+/build
+next-env.d.ts
 
 # production
-/build
+/dist
 
-# misc
-.DS_Store
+# ---------------------------------------------------------------------------
+# Secrets. This project handles HSM-backed credentials, platform API keys, and
+# agent keys. Everything below stays out of git, permanently.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+.secrets/
+.secret/
+secrets/
+*.env
+!.env.example
 *.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+secrets.json
+credentials.json
+service-account*.json
 
-# debug
+# 1Claw local artifacts — bootstrap output contains one-time agent API keys
+# and claim tokens that are never retrievable again.
+.1claw/
+1claw-bootstrap.json
+bootstrap-output.json
+claim-token.txt
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
+*.log
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts

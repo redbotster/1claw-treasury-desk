@@ -1,17 +1,22 @@
 {
-  "name": "1claw-testing",
+  "name": "1claw-treasury-desk",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "bootstrap:platform": "node --experimental-strip-types scripts/bootstrap-platform.ts"
   },
   "dependencies": {
+    "@1claw/sdk": "^0.48.0",
     "next": "16.3.1",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "server-only": "^0.0.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -22,5 +27,7 @@
     "eslint-config-next": "16.3.1",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "description": "Reference application exercising the 1Claw platform: HSM-backed vaults, scoped agents, multi-chain Intents signing, guardrails, human approvals, and TEE-inspected LLM traffic.",
+  "license": "MIT"
 }
