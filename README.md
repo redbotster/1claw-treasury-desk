@@ -13,6 +13,19 @@ npm run dev
 
 Open <http://localhost:3000>. **No account or API key is needed** — with no credentials configured the app runs in demo mode and renders a consistent fixture scenario on every screen. Add a key to `.env.local` to point it at a real org.
 
+### Testing from another device on your network
+
+```bash
+npm run build && npm run start:lan   # production, recommended for cross-device testing
+npm run dev:lan                      # development, with hot reload
+```
+
+Both bind to `0.0.0.0`. Browse to `http://<your-lan-ip>:3000` (or `http://<hostname>.local:3000`) from the other machine.
+
+The dev variant additionally needs `allowedDevOrigins` in `next.config.ts`, because Next.js blocks cross-origin requests to dev-only assets by default — without it the HTML arrives but the HMR client and JS chunks 403, which looks like a broken page rather than a blocked one. Note that this list matches **exact strings or dot-segment wildcards, not CIDR**: `10.*.*.*` works, `10.0.0.0/8` is silently dead config. The committed list covers the RFC1918 ranges and `*.local`.
+
+On macOS the firewall may prompt to allow incoming connections for `node` the first time.
+
 ---
 
 ## What it exercises

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "bootstrap:platform": "node --experimental-strip-types scripts/bootstrap-platform.ts"
+    "bootstrap:platform": "node --experimental-strip-types scripts/bootstrap-platform.ts",
+    "dev:lan": "next dev -H 0.0.0.0",
+    "start:lan": "next start -H 0.0.0.0"
   },
   "dependencies": {
     "@1claw/sdk": "^0.48.0",
